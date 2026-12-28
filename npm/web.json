@@ -1,0 +1,36 @@
+{
+  "name": "thinkingdata-strategy",
+  "license": "Apache-2.0",
+  "description": "ThinkingData Strategy for Web",
+  "dependencies": {
+    "thinkingdata-browser": "2.7.2",
+    "thinkingdata-rcc": "1.3.4",
+    "thinkingdata-content-ui": "1.0.1"
+  },
+  "main": "./web/index.cjs.js",
+  "module": "./web/index.esm.mjs",
+  "types": "./assets/tdstrategy.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./web/index.d.mts",
+        "default": "./web/index.esm.mjs"
+      },
+      "types": "./web/index.d.ts",
+      "require": "./web/index.cjs.js",
+      "default": "./web/index.cjs.js"
+    },
+    "./web": {
+      "import": {
+        "types": "./web/index.d.mts",
+        "default": "./web/index.esm.mjs"
+      },
+      "types": "./web/index.d.ts",
+      "require": "./web/index.cjs.js",
+      "default": "./web/index.cjs.js"
+    },
+    "./web/index.umd.js": "./web/index.umd.js",
+    "./web/index.amd.js": "./web/index.amd.js",
+    "./package.json": "./package.json"
+  }
+}

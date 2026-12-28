@@ -1,0 +1,66 @@
+{
+    "env": {
+        "browser": true,
+        "es6": true
+    },
+    "extends": "eslint:recommended",
+    "parserOptions": {
+        "sourceType": "module",
+        "ecmaVersion": 2017
+    },
+    "rules": {
+        "camelcase": [
+            "error",
+            {
+                "allow": [
+                    "UN_EQRule",
+                    "NOT_NULLRule",
+                    "UN_INCLUDERule",
+                    "BOOLEAN_TRUERule",
+                    "BOOLEAN_FALSERule",
+                    "REGULAR_MATCHRule",
+                    "UN_REGULAR_MATCHRule",
+                    "RELATIVE_CURRENT_TIMERule",
+                    "RELATIVE_EVENT_TIMERule",
+                    "ARRAY_INCLUDE_ITEMRule",
+                    "ARRAY_UN_INCLUDE_ITEMRule",
+                    "ARRAY_ITEM_POSRule",
+                    "ARRAY_NULLRule",
+                    "ARRAY_NON_NULLRule",
+                    "ARRAY_ROW_EXIST_INCLUDERule",
+                    "ARRAY_ROW_NONE_EXISTRule",
+                    "ARRAY_ROW_ALL_INCLUDERule"
+                ]
+            }
+        ],
+        "eol-last": "error",
+        "eqeqeq": "error",
+        "indent": [
+            2,
+            4,
+            {
+                "SwitchCase": 1
+            }
+        ],
+        "linebreak-style": [
+            "error",
+            "unix"
+        ],
+        "no-console": "off",
+        "no-trailing-spaces": "error",
+        "quotes": [
+            "error",
+            "single"
+        ],
+        "semi": [
+            "error",
+            "always"
+        ],
+        "no-unused-vars": [
+            "error",
+            {
+                "argsIgnorePattern": "^_"
+            }
+        ]
+    }
+}
