@@ -5,10 +5,10 @@ Strategy 管理策略配置、事件触发、任务执行、频控和回执。We
 ## Web npm 接入
 
 ```sh
-npm install thinkingdata-strategy@1.5.2 thinkingdata-browser@2.7.2
+npm install thinkingdata-strategy@1.5.3 thinkingdata-browser@2.7.3
 ```
 
-`thinkingdata-strategy` 精确依赖 `thinkingdata-browser@2.7.2`、`thinkingdata-rcc@1.3.4` 和 `thinkingdata-content-ui@1.0.1`。示例将业务代码直接导入的采集 SDK 也列为应用依赖。使用服务端渲染时，请在浏览器端加载这些模块。
+`thinkingdata-strategy` 精确依赖 `thinkingdata-browser@2.7.3`、`thinkingdata-rcc@1.3.5` 和 `thinkingdata-content-ui@1.0.2`。示例将业务代码直接导入的采集 SDK 也列为应用依赖。使用服务端渲染时，请在浏览器端加载这些模块。
 
 ```js
 import TDAnalytics from 'thinkingdata-browser';
@@ -34,7 +34,7 @@ TDStrategy.init({
 
 ### Web 应用内消息
 
-使用 ESM 或 CommonJS 时，无需额外导入 Content UI。若页面已加载 `window.TDContentUI`，Strategy 会复用该实例。迁移到 npm 时，建议移除旧版 Content UI 脚本，以使用随依赖安装的 1.0.1。
+使用 ESM 或 CommonJS 时，无需额外导入 Content UI。若页面已加载 `window.TDContentUI`，Strategy 会复用该实例。迁移到 npm 时，建议移除旧版 Content UI 脚本，以使用随依赖安装的 1.0.2。
 
 Content UI 负责展示弹窗，其他渠道的触发结果通过 `triggerListener` 返回。`popupStrategy` 可选 `single`（默认）、`queue` 和 `stack`。
 
@@ -49,7 +49,9 @@ Content UI 负责展示弹窗，其他渠道的触发结果通过 `triggerListen
 | UMD | `web/index.umd.js` | 脚本加载后使用 `window.TDStrategy` |
 | AMD | `web/index.amd.js` | 通过 RequireJS 加载并使用工厂返回的对象 |
 
-直接使用 UMD 或 AMD 文件时，先加载采集 SDK 和 RCC。如需展示应用内消息，再加载 Content UI 1.0.1 的 `td-content-ui.umd.min.js`，确保页面上有 `window.TDContentUI.contentUI.show`。最后加载 Strategy，初始化顺序与 npm 示例一致。
+从 v1.5.3 起，通过 jsDelivr 或 UNPKG 加载 `thinkingdata-strategy` 时，省略文件路径会默认加载 `web/index.umd.js`。
+
+直接使用 UMD 或 AMD 文件时，先加载采集 SDK 和 RCC。如需展示应用内消息，再加载 Content UI 1.0.2 的 `td-content-ui.umd.min.js`，确保页面上有 `window.TDContentUI.contentUI.show`。最后加载 Strategy，初始化顺序与 npm 示例一致。
 
 ## 构建和验证
 
@@ -60,8 +62,8 @@ Content UI 负责展示弹窗，其他渠道的触发结果通过 `triggerListen
 | `npm run lint` | 检查源码 |
 | `npm test` | 验证应用内消息、离线安装、模块入口和类型声明 |
 | `npm run build:npm -- web` | 构建 Web npm 包至 `dist/npm/web/` |
-| `npm run pack:npm -- web` | 重新构建并在仓库根目录生成 `thinkingdata-strategy-1.5.2.tgz` |
+| `npm run pack:npm -- web` | 重新构建并在仓库根目录生成 `thinkingdata-strategy-1.5.3.tgz` |
 | `npm run build` | 交互式选择下载版构建目标 |
 | `npm run release` | 整理本地下载版产物 |
 
-npm 构建命令省略目标时默认选择 Web。以上命令均不会上传。联调时可将安装包复制到业务项目，执行 `npm install ./thinkingdata-strategy-1.5.2.tgz`。如果依赖版本在使用的 npm 仓库中尚不可用，请在同一条安装命令中提供匹配版本的采集、RCC 和 Content UI 本地 tgz。
+npm 构建命令省略目标时默认选择 Web。以上命令均不会上传。联调时可将安装包复制到业务项目，执行 `npm install ./thinkingdata-strategy-1.5.3.tgz`。如果依赖版本在使用的 npm 仓库中尚不可用，请在同一条安装命令中提供匹配版本的采集、RCC 和 Content UI 本地 tgz。

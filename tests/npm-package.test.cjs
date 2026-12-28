@@ -11,13 +11,19 @@ const { version } = require('../package.json');
 const root = resolve(__dirname, '..');
 const dir = realpathSync(mkdtempSync(join(tmpdir(), 'strategy-npm-')));
 const name = 'thinkingdata-strategy';
+const expectedDependencies = {
+    'thinkingdata-browser': '2.7.3',
+    'thinkingdata-rcc': '1.3.5',
+    'thinkingdata-content-ui': '1.0.2'
+};
 const load = createRequire(join(dir, 'consumer.cjs'));
 const npm = (args, cwd = dir) => execFileSync('npm', ['--offline', '--cache', join(dir, 'cache'), ...args], {
     cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']
 });
 const write = (file, content) => writeFileSync(join(dir, file), content);
 
-function dependency(pkg, version, code) {
+function dependency(pkg, code) {
+    const version = expectedDependencies[pkg];
     mkdirSync(join(dir, pkg));
     write(pkg + '/package.json', JSON.stringify({ name: pkg, version, main: 'index.js' }));
     write(pkg + '/index.js', code);
@@ -34,20 +40,20 @@ function installPackages() {
         'web/index.esm.mjs', 'web/index.d.ts', 'web/index.d.mts'
     ].sort());
     write('package.json', '{"private":true}');
-    dependency('thinkingdata-browser', '2.7.2', `
+    dependency('thinkingdata-browser', `
         window.tdanalytics2024 = { observers: [], registerAnalyticsObserver(fn, appId) {
             this.observers.push(appId);
         }};
     `);
-    dependency('thinkingdata-rcc', '1.3.4', `
+    dependency('thinkingdata-rcc', `
         if (!window.tdanalytics2024) throw Error('Analytics must load before RCC');
         window.tdremoteconfig2024 = { calls: [], init(config) {
             this.calls.push([config.appId, config.templateCode]);
         }, fetch(appId, template) { this.fetched = template; }};
     `);
-    dependency('thinkingdata-content-ui', '1.0.1', `
+    dependency('thinkingdata-content-ui', `
         exports.contentUI = { show() {} };
-        exports.getSDKVersion = () => '1.0.1';
+        exports.getSDKVersion = () => require('./package.json').version;
     `);
     npm(['install', './thinkingdata-browser', './thinkingdata-rcc', './thinkingdata-content-ui', './' + pack.filename,
         '--ignore-scripts', '--no-audit', '--no-fund']);
@@ -61,9 +67,7 @@ test('only the Web package is public and has exact runtime dependencies', () => 
     assert.equal(require('../package.json').name, name);
     assert.equal(require('../package.json').private, true);
     assert.equal(require('../npm/web.json').version, undefined);
-    assert.deepEqual(load(name + '/package.json').dependencies, {
-        'thinkingdata-browser': '2.7.2', 'thinkingdata-rcc': '1.3.4', 'thinkingdata-content-ui': '1.0.1'
-    });
+    assert.deepEqual(load(name + '/package.json').dependencies, expectedDependencies);
     assert.throws(() => load(name + '/mp/wechat'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
     const run = require('node:child_process').spawnSync(process.execPath, ['scripts/prepare-npm.cjs', 'mp-mg'], { cwd: root });
     assert.equal(run.status, 1);
@@ -99,7 +103,7 @@ for (const first of ['esm', 'cjs']) {
             assert.equal(sdk, window.tdstrategy2024);
             assert.equal(sdk.getSDKVersion(), '${version}');
             const ui = window.TDContentUI;
-            assert.equal(ui.getSDKVersion(), '1.0.1');
+            assert.equal(ui.getSDKVersion(), '${expectedDependencies['thinkingdata-content-ui']}');
             assert.equal(ui.contentUI, require('thinkingdata-content-ui').contentUI);
             const config = { appId: 'a', serverUrl: 'https://sdk.test' };
             await assert.rejects(sdk.init({ ...config, popupStrategy: 'bad' }), /Invalid popupStrategy/);
@@ -138,6 +142,20 @@ test('npm entries preserve Content UI loaded by a script', () => {
 });
 
 const code = format => readFileSync(load.resolve(name + '/web/index.' + format + '.js'), 'utf8');
+
+test('jsDelivr and UNPKG default to the UMD entry and expose TDStrategy', () => {
+    const { main, jsdelivr, unpkg } = load(name + '/package.json');
+    assert.equal(main, './web/index.cjs.js');
+    assert.equal(jsdelivr, './web/index.umd.js');
+    assert.equal(unpkg, jsdelivr);
+    const path = resolve(dir, 'node_modules', name, jsdelivr);
+    assert.equal(path, load.resolve(name + '/web/index.umd.js'));
+    const host = {};
+    host.window = host;
+    runInNewContext(readFileSync(path, 'utf8'), host);
+    assert.equal(host.TDStrategy.getSDKVersion(), version);
+    assert.equal(host.TDStrategy, host.tdstrategy2024);
+});
 
 function loadAmd(host) {
     let amd;

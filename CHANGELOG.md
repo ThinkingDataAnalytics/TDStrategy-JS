@@ -2,6 +2,13 @@
 
 v1.5.0 和 v1.5.1 采用实际发布日期。更早版本采用 Git 标签对应提交的北京时间日期。
 
+## v1.5.3 (2026-12-28)
+
+**依赖** `TDRemoteConfig 1.3.5`、`TDAnalytics 2.7.3`、`TDContentUI 1.0.2`
+
+- 修复通过 jsDelivr 或 UNPKG 的包名地址加载 Web SDK 时报 `require is not defined`、无法使用 `window.TDStrategy` 的问题。两个 CDN 默认加载 `web/index.umd.js`，`main` 继续指向 `web/index.cjs.js`。
+- Web npm 包的依赖升级至 `thinkingdata-browser@2.7.3`、`thinkingdata-rcc@1.3.5` 和 `thinkingdata-content-ui@1.0.2`。
+
 ## v1.5.2 (2026-12-25)
 
 **依赖** `TDRemoteConfig 1.3.4`、`TDAnalytics 2.7.2`、`TDContentUI 1.0.1`
